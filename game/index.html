@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1820">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./deck.css">
+  <title>Brinewake · A deep-space sound survey</title>
+</head>
+<body>
+<main id="deck" aria-label="Brinewake flight deck">
+  <canvas id="space" aria-label="Flight map. Click a planet to set a course and sound it."></canvas>
+  <div class="wash" aria-hidden="true"></div>
+  <header class="mast">
+    <div class="office"><canvas id="seal" width="70" height="66" aria-hidden="true"></canvas><span>PELAGIC <b>SURVEY OFFICE</b></span></div>
+    <div class="ship-id"><i></i> SURVEY SKIFF <strong>WREN–09</strong></div>
+    <div class="sector"><span class="sector-dial"></span><span id="sector">SECTOR 01 &nbsp;/&nbsp; THE INLET</span></div>
+    <nav aria-label="Flight instruments">
+      <button data-action="audio" id="audio" title="Toggle sound (V)" aria-label="Toggle sound"><span class="sound-bars" aria-hidden="true">▂▅▇▃</span><span id="audio-label">Audio</span></button>
+      <button data-action="help" title="Flight guide (?)" aria-label="Open flight guide"><span class="round-glyph">?</span></button>
+      <button data-action="pause" id="pause-key" title="Pause or resume (P)" aria-label="Pause or resume"><span class="pause-glyph"></span></button>
+    </nav>
+  </header>
+
+  <section id="intro">
+    <div class="eyebrow orange"><i class="signal-mark"></i> A DEEP-SPACE SOUND SURVEY</div>
+    <h1 class="sr">Brinewake</h1>
+    <canvas id="wordmark" width="720" height="330" aria-hidden="true"></canvas>
+    <h2>Six worlds still sing.</h2>
+    <p>Record four planetary voices, including one from the Abyss. Bring the tide song home.</p>
+    <button class="primary" data-action="launch">Launch expedition <span class="chevron">↗</span><kbd>Enter</kbd></button>
+  </section>
+
+  <section id="mission" hidden>
+    <div class="eyebrow mint"><i class="signal-mark"></i> ACTIVE SURVEY</div>
+    <h2 id="objective-title"></h2><p id="objective-text"></p>
+    <button class="text-button" data-action="chart">Plot a course <span>↗</span> <kbd>M</kbd></button>
+  </section>
+
+  <section class="plate paper" id="plate" role="dialog" aria-label="Recorded specimen" hidden>
+    <div class="paper-top"><span>✦ &nbsp; VOICE RECORDED</span><b id="plate-no"></b></div>
+    <canvas id="specimen" width="640" height="250" aria-label="Field illustration of the recorded specimen"></canvas>
+    <div class="plate-text"><div class="eyebrow" id="plate-origin"></div><h2 id="plate-title"></h2>
+      <p id="plate-note"></p><b id="plate-effect"></b>
+    </div>
+    <button class="paper-action" data-action="close">Return to flight <kbd>E</kbd></button>
+  </section>
+
+  <button class="instrument log-preview" id="log-preview" data-action="journal" aria-label="Open discovery log">
+    <span class="instrument-heading"><span><i class="book-glyph"></i> Discovery log</span><kbd>J</kbd></span>
+    <span id="log-lines"></span>
+  </button>
+  <button class="instrument small-chart" id="small-chart" data-action="chart" aria-label="Open star chart">
+    <span class="instrument-heading"><span><i class="chart-glyph"></i> Star chart</span><kbd>M</kbd></span>
+    <canvas id="mini" width="422" height="136" aria-hidden="true"></canvas>
+    <span class="map-caption"><i></i> WREN–09 <span>3 REACHES / 7 SITES</span></span>
+  </button>
+
+  <section class="feedback" id="feedback" hidden aria-live="off">
+    <div class="feedback-head"><span id="feedback-type"></span><b id="feedback-number"></b></div>
+    <h3 id="feedback-title"></h3><p id="feedback-detail"></p>
+    <div id="scan-track" hidden><i></i></div>
+    <button class="inline-act" id="field-key" data-action="dock" hidden>Dock <kbd>E</kbd></button>
+  </section>
+
+  <div class="key-strip" id="key-strip">
+    <span><kbd>WASD</kbd><span class="or">/</span><kbd>↑↓←→</kbd> Thrust</span>
+    <span><kbd>Click</kbd> Sound &amp; steer</span><span><kbd>E</kbd> Dock</span>
+    <span><kbd>Space</kbd> Brake</span><span><kbd>M</kbd> Chart</span>
+    <span class="helm-state"><i></i><b id="helm-label">PREFLIGHT</b></span>
+  </div>
+  <footer class="resources" aria-label="Ship resources">
+    <div class="meter fuel"><span class="meter-label"><i class="fuel-icon"></i> FUEL RESERVE</span>
+      <div class="meter-value"><strong id="fuel">76</strong><small>%</small><div id="fuel-bars" aria-hidden="true"></div></div></div>
+    <div class="meter"><span class="meter-label"><i class="credit-icon">◇</i> CREDITS</span>
+      <div class="meter-value"><strong id="credits">24</strong><small>cr</small></div></div>
+    <div class="meter"><span class="meter-label"><i class="voice-icon">≋</i> RECORDED VOICES</span>
+      <div class="meter-value"><strong id="voices">0</strong><small>/ 6</small><span id="voice-slots" aria-hidden="true"></span></div></div>
+    <div class="meter"><span class="meter-label"><i class="clock-icon"></i> TIDE WINDOW</span>
+      <div class="meter-value"><strong id="tide">02:50</strong></div></div>
+    <div class="meter scope"><span class="meter-label">HYDROPHONE</span><canvas id="scope" width="290" height="54" aria-hidden="true"></canvas></div>
+  </footer>
+
+  <div id="veil" hidden></div>
+  <section class="window" id="atlas" aria-label="Star chart" role="dialog" hidden>
+    <div class="window-head"><div><span class="eyebrow mint">NAVIGATION</span><h2>Star chart</h2></div><button data-action="close" aria-label="Close star chart">×</button></div>
+    <div class="atlas-body"><div><canvas id="atlas-map" width="620" height="285" aria-label="Select a world on the sector map"></canvas>
+      <div class="atlas-legend"><span>◆ &nbsp;Home</span><span>━━ &nbsp;Charted tideway</span><span>┄┄ &nbsp;Uncharted</span></div></div>
+      <div id="destinations" aria-label="Destinations"></div></div>
+    <div class="atlas-foot"><div><b id="atlas-name"></b><p id="atlas-desc"></p></div>
+      <button class="primary" id="plot-key" data-action="plot">Plot course ↗ <kbd>Enter</kbd></button></div>
+  </section>
+  <section class="window" id="journal" aria-label="Discovery log" role="dialog" hidden>
+    <div class="window-head"><div><span class="eyebrow mint">SHIP ARCHIVE</span><h2>Discovery log</h2></div><button data-action="close" aria-label="Close discovery log">×</button></div>
+    <div id="entries"></div><div class="journal-foot"><span id="journal-count"></span><span>SELECT A RECORDED VOICE TO INSPECT</span></div>
+  </section>
+  <section class="window compact" id="console-dialog" role="dialog" aria-label="Flight console" hidden>
+    <div class="window-head"><div><span class="eyebrow mint" id="dialog-overline"></span><h2 id="dialog-title"></h2></div><button data-action="close" aria-label="Close panel">×</button></div>
+    <div id="dialog-body"></div><div class="dialog-actions" id="dialog-actions"></div>
+  </section>
+  <section id="results" role="dialog" aria-label="Expedition summary" hidden>
+    <div class="report paper"><div class="paper-top"><span>PELAGIC SURVEY OFFICE</span><b id="report-id"></b></div>
+      <div class="report-body"><div class="eyebrow" id="report-kind"></div><h2 id="result-title"></h2><p id="result-text"></p>
+        <div id="report-stats"></div>
+        <div class="report-actions"><button class="dark-button" data-action="restart">New expedition <kbd>R</kbd></button><button class="replay" data-action="listen" id="listen">▷ Hear chorus</button></div>
+      </div></div>
+    <canvas id="imprint" width="580" height="440" aria-label="Polar transcription of the voices brought home"></canvas>
+  </section>
+  <span id="announce" class="sr" role="status" aria-live="polite"></span>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
